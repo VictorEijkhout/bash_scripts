@@ -11,9 +11,13 @@
 
 
 if [ $# -lt 2 ] ; then
-  echo "Usage: $0 lib dir [ dir [ dir ... ] ]"
+  echo "Usage: $0 [ -t : trace ] lib dir [ dir [ dir ... ] ]"
   echo "not: $0 $*"
   #exit 1
+fi
+
+if [ $1 = "-t" ] ; then
+    trace=1 && shift
 fi
 
 lib=$1
@@ -23,7 +27,7 @@ while [ $# -gt 0 ] ; do
     shift
     dir="/${dir#*/}"
     if [ ! -z "$dir" -a -d "$dir" ] ; then
-	# echo "finding <<$lib>> in <<$dir>>"
+	if [ ! -z "${trace}" ] ; then echo "finding <<$lib>> in <<$dir>>" ; fi
 	# eval ls $dir/*${lib}* 2>/dev/null
 	for f in ` eval ls $dir/*${lib}* ` ; do 
 	    echo "found $f" 
