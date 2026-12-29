@@ -5,7 +5,7 @@ function usage () {
     echo "Usage: $0 [ options ] -- commandline"
     echo "    [ -h ] [ -A project ] [ -p partition (default: $partition) ] [ -t hh:mm:ss ]"
     echo "    [ -N 12 (nodes) ] [ -n 1234 (cores) ]"
-    echo "    [ -d dir (execute in directory) ] [ -g : gdb ] [ -s : single spawn ]"
+    echo "    [ -d dir (execute in directory) ] [ -g : gdb ] [ -s : single spawn ] [ -v : verbose ]"
 }
 
 # defaults for srun options
@@ -21,32 +21,35 @@ cores=1
 dir="."
 gdb=
 single=
+verbose=
 
 while [ $# -gt 0 ] ; do
     if [ $1 = "-h" ] ; then
-	usage && exit 0
+	      usage && exit 0
     elif [ $1 = "-A" ] ; then
-	shift && project=$1 && shift
+	      shift && project=$1 && shift
     elif [ $1 = "-N" ] ; then
-	shift && nodes=$1 && shift
+	      shift && nodes=$1 && shift
     elif [ $1 = "-n" ] ; then
-	shift && cores=$1 && shift
+	      shift && cores=$1 && shift
     elif [ $1 = "-p" ] ; then
-	shift && partition=$1 && shift
+	      shift && partition=$1 && shift
     elif [ $1 = "-t" ] ; then
-	shift && time=$1 && shift
+	      shift && time=$1 && shift
     elif [ $1 = "-d" ] ; then
-	shift && dir="$1" && shift
+	      shift && dir="$1" && shift
     elif [ $1 = "-g" ] ; then
-	shift && gdb="gdb"
+	      shift && gdb="gdb"
     elif [ $1 = "-i" ] ; then
-	shift && interactive="--pty /bin/bash"
+	      shift && interactive="--pty /bin/bash"
     elif [ $1 = "-s" ] ; then
-	shift && single=1
+	      shift && single=1
+    elif [ $1 = "-v" ] ; then
+	      shift && verbose=1
     elif [ $1 = "--" ] ; then
-	shift && break
+	      shift && break
     else
-	echo "Error: unknown option <<$1>>" && exit 1
+	      echo "Error: unknown option <<$1>>" && exit 1
     fi
 done
 if [ $# -eq 0 ] ; then
@@ -87,9 +90,15 @@ fi
 # echo " << script:"
 chmod +x ${script}
 
-srun \
+cmdline="srun \
     --export=ALL \
     -A $project -p $partition -t $time -N $nodes -n $cores \
-    $interactive $gdb ./${script}
-    
+    $interactive $gdb ./${script}"
+if [ ! -z "${verbose}" ] ; then
+    echo "cmdline: ${cmdline}"
+    echo "where script:"
+    cat ${script}
+fi
+eval ${cmdline}
+
 rm -f ${script}
